@@ -21,6 +21,7 @@ perl = { version = "latest", postinstall = "env -u NO_COLOR cpanm --quiet --mirr
 "~/.agents/skills/build-go-app" = { source = "agents/skills/build-go-app" }
 "~/.agents/skills/write-golang" = { source = "agents/skills/write-golang" }
 "~/.agents/skills/write-typescript" = { source = "agents/skills/write-typescript" }
+"~/.agents/skills/create-typescript-project" = { source = "agents/skills/create-typescript-project" }
 "~/.agents/skills/write-test-code" = { source = "agents/skills/write-test-code" }
 
 "~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "copy", create_if_missing = true }

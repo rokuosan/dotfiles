@@ -19,6 +19,7 @@ perl = { version = "latest", postinstall = "env -u NO_COLOR cpanm --quiet --mirr
 "~/.agents/skills/write-reusable-actions" = { source = "agents/skills/write-reusable-actions" }
 "~/.agents/skills/build-go-app" = { source = "agents/skills/build-go-app" }
 "~/.agents/skills/write-golang" = { source = "agents/skills/write-golang" }
+"~/.agents/skills/write-test-code" = { source = "agents/skills/write-test-code" }
 
 "~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "copy", create_if_missing = true }
 "~/.codex/config.toml/shared" = { source = "config/codex/config.toml", merge = true }

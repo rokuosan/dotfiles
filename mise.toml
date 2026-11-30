@@ -3,7 +3,7 @@ lua = "latest"
 perl = { version = "latest", postinstall = "env -u NO_COLOR cpanm --quiet --mirror https://cpan.metacpan.org --mirror-only Perl::Tidy Perl::Critic" }
 
 [dotfiles]
-"~/.agents/AGENTS.md" = { source = ".agents/AGENTS.md" }
+"~/.agents/AGENTS.md" = { source = "agents/AGENTS.md" }
 "~/bin" = { source = "bin" }
 
 "~/.zshenv" = { source = "config/zsh/.zshenv" }

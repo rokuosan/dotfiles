@@ -11,7 +11,7 @@ description: 新しい TypeScript プロジェクトやモノレポを初期構�
 
 ## 構成の選定
 
-- アプリ、ライブラリ、Cloudflare Workers のどれを作るか、実行環境と配布先を確認する。
+- アプリケーションか配布用ライブラリかを確認し、それぞれの実行環境と配布先を決める。アプリケーションでは browser、Node.js、Cloudflare Workers などの実行環境を、ライブラリでは利用側の対応環境と公開形式を確認する。
 - パッケージマネージャーは Bun を優先する。必要なツールや workspace 運用の互換性、チームや CI の制約がある場合は pnpm を選び、理由を残す。
 - Bun を選ぶことと、すべてのツールを Bun runtime で実行することを区別する。Node.js が必要なツールには対応する Node を用意する。
 - Node、Bun、pnpm などの runtime / CLI は mise.toml で管理し、具体的なバージョンを固定する。CI でも同じ設定を使う。

@@ -15,6 +15,8 @@ perl = { version = "latest", postinstall = "env -u NO_COLOR cpanm --quiet --mirr
 "~/.agents/skills/untangle-codebase" = { source = "agents/skills/untangle-codebase" }
 "~/.agents/skills/git-worktree" = { source = "agents/skills/git-worktree" }
 "~/.agents/skills/write-dockerfile" = { source = "agents/skills/write-dockerfile" }
+"~/.agents/skills/write-github-actions" = { source = "agents/skills/write-github-actions" }
+"~/.agents/skills/write-reusable-actions" = { source = "agents/skills/write-reusable-actions" }
 
 "~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "copy", create_if_missing = true }
 "~/.codex/config.toml/shared" = { source = "config/codex/config.toml", merge = true }

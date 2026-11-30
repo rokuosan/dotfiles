@@ -56,6 +56,10 @@ Docker BuildKit と Buildx を前提とし、利用できる機能は対象環�
 QEMU は CPU 負荷が高いコンパイルや圧縮で大幅に遅くなりうる。
 GitHub Actions での runner 分割と manifest 統合は [Docker ビルドの設計](../write-github-actions/references/docker-build.md) を参照する。
 
+実行ステージの `LABEL` には OCI 標準の `org.opencontainers.image.*` キーを使う。
+source、revision、version などは実際の成果物に合わせ、CI から渡す可変値は依存インストールのキャッシュを壊さない位置に置く。
+labels と manifest / index annotations の使い分け、metadata-action との連携は [OCI メタデータの設計](../write-github-actions/references/docker-build.md#oci-標準のメタデータ) を読む。
+
 ## 検証と報告
 
 既存の検証手順を優先し、利用できる場合は `docker buildx build --check .` でビルドチェックを行う。

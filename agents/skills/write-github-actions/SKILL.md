@@ -81,6 +81,8 @@ Docker のレイヤーキャッシュは BuildKit の `cache-from` / `cache-to` 
 GitHub Actions で Docker をビルドする場合は [Docker ビルドの設計](references/docker-build.md) を読む。
 CPU 負荷が高いマルチアーキテクチャビルドでは、QEMU を使う前にネイティブ runner の matrix とクロスコンパイルを比較する。
 platform ごとの digest を収集し、全 build の成功後に manifest を統合する構成を検討する。
+metadata-action で OCI 標準の labels / annotations を生成し、実際の source と revision を記録する。
+manifest 統合後も index と各 platform のメタデータを確認する。
 
 ## 検証と報告
 

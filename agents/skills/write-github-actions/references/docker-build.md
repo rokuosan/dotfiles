@@ -68,6 +68,55 @@ provenance / SBOM を付けると、各 digest が attestation を含む image i
 採用時は固定した ref の実装、必要権限、runner 対応、署名、キャッシュ、入力と出力の契約を確認する。
 独自 matrix と同じ責任をどこまで引き受けるかを比較し、既存構成に合う方を選ぶ。
 
+## OCI 標準のメタデータ
+
+OCI Image Spec で定義された `org.opencontainers.image.*` キーを使い、イメージの由来とバージョンを追跡できるようにする。
+標準キーのメタデータ付与と、manifest / config / layer の media type を含む OCI Image 形式への適合は別に確認する。
+labels を付けただけで OCI Image Spec 全体に準拠したと断定しない。
+
+| キー | 値の決め方 |
+| --- | --- |
+| `org.opencontainers.image.source` | 実際のソースリポジトリ URL |
+| `org.opencontainers.image.revision` | 実際にビルドしたソースの commit SHA |
+| `org.opencontainers.image.version` | パッケージ化したソフトウェアのバージョン |
+| `org.opencontainers.image.created` | ビルド日時を RFC 3339 形式で表した値 |
+| `org.opencontainers.image.title` / `description` | イメージ名と説明 |
+| `org.opencontainers.image.licenses` | 実際の配布条件を表す SPDX license expression |
+| `org.opencontainers.image.documentation` | ドキュメント URL。存在する場合に付与 |
+
+ライセンスや公開 URL を推測で補わない。
+独自キーは自分の reverse-domain namespace を使い、予約された `org.opencontainers` 配下に追加しない。
+すべて公開情報として扱い、秘密値や内部 URL を含めない。
+
+`docker/metadata-action` で tags、labels、annotations を生成し、`docker/build-push-action` の対応する入力へ渡す。
+両 action は検証した完全長 commit SHA に固定する。
+次は build-push-action の `with` に追加する部分であり、先行する metadata step の `id` を `meta` とする。
+
+```yaml
+labels: ${{ steps.meta.outputs.labels }}
+annotations: ${{ steps.meta.outputs.annotations }}
+```
+
+タグの生成ルール、`latest` の付与条件、version の選択を明示し、metadata-action の既定値を実際の出力で確認する。
+PR の merge commit と head commit、別 ref の checkout を区別し、`revision` が実際のビルド対象と一致するよう上書きする。
+metadata の文字列も `run` に直接埋め込まず、action input や引用した環境変数として渡す。
+
+**labels** は image config の `config.Labels`、**annotations** は manifest、index、descriptor に保存される。
+同じ標準キーでも格納場所が異なり、一方を設定しても他方へ自動複製されるとは扱わない。
+レジストリの UI や利用ツールが読む場所に合わせて選ぶ。
+metadata-action の `DOCKER_METADATA_ANNOTATIONS_LEVELS` では `manifest`、`index` などの出力先を指定できるが、選んだ exporter がその階層を生成することも確認する。
+
+分散ビルドでは source、revision、version と採用する created の値を全 platform で揃える。
+共通値は prepare job などで決め、後続 job へ明示的に渡す。
+新しい index を作る merge job では index annotations を明示的に付与し、子 manifest の値が自動で引き継がれると仮定しない。
+たとえば検証した値を使い、`imagetools create --annotation "index:org.opencontainers.image.source=$SOURCE_URL"` の形で指定できる。
+created の更新は digest と再現性に影響するため、再現可能ビルドでは日時の方針も決める。
+
+公開後は `docker buildx imagetools inspect --raw` で index と子 manifest の annotations を確認し、各 platform の config labels も確認する。
+必要ならネイティブ runner で対象 digest を pull し、`docker image inspect` の `.Config.Labels` を読む。
+OCI 形式が要件なら exporter の `oci-mediatypes` 対応と実際の media type も検証する。
+メタデータは自己申告であり、署名、provenance、SBOM の代替にはならない。
+
 ## キャッシュと Dockerfile
 
 - BuildKit の `gha` backend では、例として `scope=app-amd64` と `scope=app-arm64` のようにイメージと platform ごとに分ける。registry cache でも書き込み参照先を分ける。
@@ -105,3 +154,7 @@ PR の非公開ビルド、片方の build 失敗、再実行、最終 index の
 - [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 - [build-push-action](https://github.com/docker/build-push-action)
 - [imagetools create](https://docs.docker.com/reference/cli/docker/buildx/imagetools/create/)
+- [Manage tags and labels](https://docs.docker.com/build/ci/github-actions/manage-tags-labels/)
+- [docker/metadata-action](https://github.com/docker/metadata-action)
+- [OCI predefined annotation keys](https://github.com/opencontainers/image-spec/blob/main/annotations.md)
+- [Docker annotations](https://docs.docker.com/build/metadata/annotations/)

@@ -54,6 +54,7 @@ pi = "latest"
 hunk = "latest"
 gcloud = "latest"
 tmux = "latest"
+peco = "latest"
 
 [settings]
 experimental = true

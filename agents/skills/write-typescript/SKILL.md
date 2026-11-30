@@ -1,6 +1,6 @@
 ---
 name: write-typescript
-description: TypeScript コードの実装、リファクタリング、レビューで品質を改善するときに使用する。Valibot / Zod による境界検証、discriminated union と narrowing、型安全な API、ディレクトリ配置、index.ts による公開 API、型検査を扱う。
+description: TypeScript コードの実装、リファクタリング、レビューで品質を改善するときに使用する。Valibot / Zod による境界検証、discriminated union と narrowing、型安全な API、ディレクトリ配置、index.ts による公開 API、tsconfig の設計と型検査を扱う。
 ---
 
 # TypeScript の品質改善
@@ -15,6 +15,11 @@ description: TypeScript コードの実装、リファクタリング、レビ�
 - 新しい依存やディレクトリ規則を持ち込む前に、既存の validation、Result 型、path alias、公開 API を調べる。
 - `strict` を基準にし、既存プロジェクトでは互換性を確認して段階的に整備する。`noUncheckedIndexedAccess` と `exactOptionalPropertyTypes` は別途検討し、`strict` に含まれると仮定しない。
 - `module` / `moduleResolution` は実際の実行先に合わせる。型エラーを消すためだけに `bundler` へ変更したり、プロジェクト全体の検査を緩めたりしない。
+
+## tsconfig の設計
+
+tsconfig を追加、変更、レビューする場合は [tsconfig の設計](references/tsconfig.md) を読む。
+実行環境、module 解決、出力の担当、検査対象を決めてから設定し、万能なテンプレートを一律に適用しない。
 
 ## 外部データは境界で検証する
 

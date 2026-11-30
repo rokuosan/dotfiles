@@ -51,7 +51,10 @@ Docker BuildKit と Buildx を前提とし、利用できる機能は対象環�
 - パッケージの取得、インストール、一時ファイル削除は同じ `RUN` で行う。後続レイヤーで削除しても元のレイヤーの容量は減らない。
 - Debian 系では `apt-get update` と `apt-get install --no-install-recommends` を同じ `RUN` に置き、キャッシュマウントを使わない場合は `/var/lib/apt/lists/*` を同じ工程で削除する。
 - 実行ユーザーとファイル所有権を合わせ、可能なら `COPY --chown` と非 root の `USER` を使う。起動には exec 形式の `ENTRYPOINT` / `CMD` を使う。
-- マルチプラットフォームではエミュレーションとクロスコンパイルを比較する。`BUILDPLATFORM` / `TARGETPLATFORM` を使う場合も、成果物とランタイムのアーキテクチャが一致することを確かめる。
+- マルチプラットフォームではネイティブ builder、クロスコンパイル、エミュレーションを比較する。`BUILDPLATFORM` / `TARGETPLATFORM` を使う場合も、成果物とランタイムのアーキテクチャが一致することを確かめる。
+
+QEMU は CPU 負荷が高いコンパイルや圧縮で大幅に遅くなりうる。
+GitHub Actions での runner 分割と manifest 統合は [Docker ビルドの設計](../write-github-actions/references/docker-build.md) を参照する。
 
 ## 検証と報告
 

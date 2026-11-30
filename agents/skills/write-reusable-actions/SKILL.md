@@ -51,6 +51,8 @@ composite action には reusable workflow のような secrets 宣言や独立�
 内部で使う外部 action も対象にし、更新方法を用意する。
 SHA 固定だけでは内部ダウンロードや推移的な依存は固定されない。
 
+Docker の再利用 workflow を作る場合は [Docker ビルドの設計](../write-github-actions/references/docker-build.md) を読み、runner と platform の対応、キャッシュ scope、digest の集約、公開条件を契約に含める。
+
 ## 互換性と検証
 
 入力、出力、既定値、必要権限、実行環境の変更は公開 API の変更として扱う。

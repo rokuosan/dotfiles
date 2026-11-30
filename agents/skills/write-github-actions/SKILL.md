@@ -1,6 +1,6 @@
 ---
 name: write-github-actions
-description: GitHub Actions ワークフローの作成、レビュー、改善に使用する。依存キャッシュ、SHA pinning、信頼境界、最小権限、OIDC、CI の実行時間を扱う。再利用部品自体の設計は write-reusable-actions を使う。
+description: GitHub Actions ワークフローの作成、レビュー、改善に使用する。依存キャッシュ、SHA pinning、信頼境界、最小権限、OIDC、Docker のマルチアーキテクチャビルド、CI の実行時間を扱う。再利用部品自体の設計は write-reusable-actions を使う。
 ---
 
 # GitHub Actions ワークフローの作成
@@ -75,6 +75,12 @@ Docker のレイヤーキャッシュは BuildKit の `cache-from` / `cache-to` 
 - matrix は互換性の検証に必要な軸に絞り、`fail-fast` と `max-parallel` を用途に合わせる。
 - `fetch-depth: 0`、巨大 artifact、不要な job 依存を避ける。ただし履歴が必要なツールには必要な範囲を取得する。
 - artifact の保存対象と保持期間を絞り、秘密ファイルを含めない。
+
+## Docker イメージのビルド
+
+GitHub Actions で Docker をビルドする場合は [Docker ビルドの設計](references/docker-build.md) を読む。
+CPU 負荷が高いマルチアーキテクチャビルドでは、QEMU を使う前にネイティブ runner の matrix とクロスコンパイルを比較する。
+platform ごとの digest を収集し、全 build の成功後に manifest を統合する構成を検討する。
 
 ## 検証と報告
 

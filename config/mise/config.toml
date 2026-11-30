@@ -35,11 +35,10 @@ perl = "latest"
 usage = "latest"
 uv = "latest"
 watchexec = "latest"
-fzf = "latest"
 zoxide = "latest"
 starship = { version = "latest", os = ["linux"] }
 task = "latest"
-peco = "latest"
+fzf = "latest"
 pnpm = "latest"
 ghq = "latest"
 aws-cli = { version = "latest", symlink_bins = "true" }
@@ -53,6 +52,8 @@ kubectl = "latest"
 antigravity-cli = "latest"
 pi = "latest"
 hunk = "latest"
+gcloud = "latest"
+tmux = "latest"
 
 [settings]
 experimental = true

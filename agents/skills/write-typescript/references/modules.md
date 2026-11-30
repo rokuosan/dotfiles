@@ -18,12 +18,9 @@ schema、DTO、内部モデル、永続化の処理は変更理由と依存方�
 小さなファイル一つしかない機能に、空に近いディレクトリ階層を先回りして作らない。
 
 ```text
-users/
+foo/
   index.ts
-  create-user.ts
-  user-schema.ts
-  user-repository.ts
-  create-user.test.ts
+  foo.ts
 ```
 
 公開する関数と型だけを列挙する。

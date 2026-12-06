@@ -8,7 +8,7 @@ return {
       eslint = { settings = { format = false } },
     },
     features = {
-      inlay_hints = true,
+      inlay_hints = false,
     },
     formatting = {
       format_on_save = {

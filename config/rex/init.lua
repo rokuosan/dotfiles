@@ -101,3 +101,9 @@ rex.action{
 }
 
 rex.bind("alt+cmd+g", "ghq_repository")
+
+-- Trust Pi sessions for automatic resume on Rex restart (OSC 7577)
+rex.set("resume.trust.pi_plain", {
+  command = { "pi", "--session", rex.match.uuid },
+})
+

@@ -23,9 +23,14 @@ perl = { version = "latest", postinstall = "env -u NO_COLOR cpanm --quiet --mirr
 "~/.agents/skills/write-typescript" = { source = "agents/skills/write-typescript" }
 "~/.agents/skills/create-typescript-project" = { source = "agents/skills/create-typescript-project" }
 "~/.agents/skills/write-test-code" = { source = "agents/skills/write-test-code" }
+"~/.agents/skills/browser-pane" = { source = "agents/skills/browser-pane" }
 
 "~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "copy", create_if_missing = true }
 "~/.codex/config.toml/shared" = { source = "config/codex/config.toml", merge = true }
+"~/.pi/agent/AGENTS.md" = { source = "agents/AGENTS.md" }
+"~/.pi/agent/agents" = { source = "config/pi/agents" }
+"~/.pi/agent/extensions" = { source = "config/pi/extensions" }
+"~/.pi/agent/prompts" = { source = "config/pi/prompts" }
 "~/.pi/agent/models.json/shared" = { source = "config/pi/models.json", merge = true }
 "~/.pi/agent/settings.json/shared" = { source = "config/pi/settings.json", merge = true }
 

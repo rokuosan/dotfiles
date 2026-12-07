@@ -1,4 +1,18 @@
 {
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultProvider": "spark",
-  "defaultModel": "nvidia/Qwen3.8-27B-NVFP4"
+  "defaultModel": "nvidia/Qwen3.8-27B-NVFP4",
+  "defaultThinkingLevel": "medium",
+  "defaultTools": [
+    "+codemode",
+    "+tool_search"
+  ],
+  "cacheWarming": "idle",
+  "terminal": {
+    "showImages": true
+  },
+  "notices": {
+    "cacheMisses": true,
+    "compactionCosts": true
+  }
 }

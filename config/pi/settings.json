@@ -1,7 +1,5 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "defaultProvider": "spark",
-  "defaultModel": "nvidia/Qwen3.8-27B-NVFP4",
   "defaultThinkingLevel": "medium",
   "defaultTools": [
     "+codemode",

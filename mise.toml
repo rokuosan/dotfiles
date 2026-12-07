@@ -23,6 +23,7 @@ perl = { version = "latest", postinstall = "env -u NO_COLOR cpanm --quiet --mirr
 "~/.agents/skills/write-typescript" = { source = "agents/skills/write-typescript" }
 "~/.agents/skills/create-typescript-project" = { source = "agents/skills/create-typescript-project" }
 "~/.agents/skills/write-test-code" = { source = "agents/skills/write-test-code" }
+"~/.agents/skills/browser-pane" = { source = "agents/skills/browser-pane" }
 
 "~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "copy", create_if_missing = true }
 "~/.codex/config.toml/shared" = { source = "config/codex/config.toml", merge = true }

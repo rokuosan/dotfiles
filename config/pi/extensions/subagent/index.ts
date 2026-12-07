@@ -292,6 +292,7 @@ const INHERITED_ENV_EXCLUDE = new Set([
 	"OLDPWD",
 	"_",
 	"TERM_SESSION_ID",
+	"BUN_BE_BUN",
 ]);
 
 async function createSubagentTempWorkspace(
@@ -346,9 +347,18 @@ async function createRexLaunchScript(
 		'const payload = JSON.parse(fs.readFileSync(payloadPath, "utf-8"));',
 		"// Burn after reading: delete the payload file immediately so secrets do not stay on disk",
 		"try { fs.unlinkSync(payloadPath); } catch {}",
+		"const childEnv = { ...process.env, ...payload.env };",
+		"delete childEnv.BUN_BE_BUN;",
 		"const child = spawn(payload.command, payload.args, {",
 		'  stdio: "inherit",',
-		"  env: { ...process.env, ...payload.env },",
+		"  env: childEnv,",
+		"});",
+		'process.on("SIGTERM", () => {',
+		'  try { child.kill("SIGTERM"); } catch {}',
+		"});",
+		'child.on("error", (err) => {',
+		"  console.error(err);",
+		"  process.exit(1);",
 		"});",
 		'child.on("exit", (code, sig) => {',
 		"  if (sig) process.kill(process.pid, sig);",
@@ -359,18 +369,29 @@ async function createRexLaunchScript(
 	return launchScriptPath;
 }
 
+function isBunVirtualScriptPath(scriptPath: string | undefined): boolean {
+	return (
+		scriptPath !== undefined &&
+		(scriptPath.startsWith("/$bunfs/root/") || /^[A-Za-z]:[\\/]~BUN[\\/]root[\\/]/.test(scriptPath))
+	);
+}
+
+function isGenericJsRuntimeExec(execPath: string): boolean {
+	const execName = path.basename(execPath).toLowerCase();
+	return /^(node|bun)(\.exe)?$/.test(execName);
+}
+
+function isBunCompiledExecutable(): boolean {
+	return isBunVirtualScriptPath(process.argv[1]) || !isGenericJsRuntimeExec(process.execPath);
+}
+
 function getPiInvocation(args: string[]): { command: string; args: string[] } {
 	const currentScript = process.argv[1];
-	const isBunVirtualScript =
-		currentScript !== undefined &&
-		(currentScript.startsWith("/$bunfs/root/") || /^[A-Za-z]:[\\/]~BUN[\\/]root[\\/]/.test(currentScript));
-	if (currentScript && !isBunVirtualScript && fs.existsSync(currentScript)) {
+	if (currentScript && !isBunVirtualScriptPath(currentScript) && fs.existsSync(currentScript)) {
 		return { command: process.execPath, args: [currentScript, ...args] };
 	}
 
-	const execName = path.basename(process.execPath).toLowerCase();
-	const isGenericRuntime = /^(node|bun)(\.exe)?$/.test(execName);
-	if (!isGenericRuntime) {
+	if (!isGenericJsRuntimeExec(process.execPath)) {
 		return { command: process.execPath, args };
 	}
 
@@ -599,7 +620,7 @@ async function runSingleAgent(
 			if (tmpWorkspace.promptFilePath) {
 				piArgs.push("--append-system-prompt", tmpWorkspace.promptFilePath);
 			}
-			piArgs.push(`Task: ${task}`);
+			piArgs.push("--", `Task: ${task}`);
 
 			const invocation = getPiInvocation(piArgs);
 			rexLaunchScriptPath = await createRexLaunchScript(
@@ -735,12 +756,15 @@ async function runSingleAgent(
 					"--wait",
 				];
 
-				if (rexPlacement.windowId) {
-					rexArgs.push("-w", rexPlacement.windowId);
-				}
 				if (rexPlacement.splitAnchorBlockId) {
 					rexArgs.push("-b", rexPlacement.splitAnchorBlockId);
 					rexArgs.push(`--split=${rexPlacement.splitDirection ?? "right"}`);
+				} else if (rexPlacement.windowId) {
+					rexArgs.push("-w", rexPlacement.windowId);
+				}
+
+				if (isBunCompiledExecutable()) {
+					rexArgs.push("--env", "BUN_BE_BUN=1");
 				}
 
 				rexArgs.push("--", process.execPath, rexLaunchScriptPath);
@@ -789,7 +813,7 @@ async function runSingleAgent(
 				if (tmpWorkspace?.promptFilePath) {
 					piArgs.push("--append-system-prompt", tmpWorkspace.promptFilePath);
 				}
-				piArgs.push(`Task: ${task}`);
+				piArgs.push("--", `Task: ${task}`);
 
 				const invocation = getPiInvocation(piArgs);
 				try {

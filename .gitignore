@@ -2,5 +2,6 @@ backup/**
 !backup/.gitkeep
 
 .DS_Store
+/config/pi/node_modules/
 
 *.local.*

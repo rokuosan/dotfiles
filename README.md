@@ -77,6 +77,21 @@ To apply only the dotfiles from outside this repository:
 mise -C ~/repo/github.com/rokuosan/dotfiles -E linux dot apply  # use -E macos on macOS
 ```
 
+## Pi extension development
+
+From the repository root, install the development dependencies and type-check
+the extensions:
+
+```sh
+npm --prefix config/pi ci --ignore-scripts
+npm --prefix config/pi run typecheck
+```
+
+Open files under `config/pi/extensions/` so the TypeScript language server
+picks up `config/pi/tsconfig.json`. Keep the Pi SDK dev dependencies in
+`config/pi/package.json` aligned with the installed Pi version. Pi itself
+supplies these libraries at runtime.
+
 ## Homebrew packages and applications
 
 Install Homebrew if needed, then install formulae and casks from `Brewfile`:

@@ -4,3 +4,6 @@
 [submodule "agents/skills/apple-container"]
 	path = agents/skills/apple-container
 	url = https://gist.github.com/306e75ce54a24379b4b505cf9c4df0cd.git
+[submodule "agents/skills/agent-teams-rex"]
+	path = agents/skills/agent-teams-rex
+	url = https://gist.github.com/laiso/56eecd03216e9e1987639ae41232aa1b.git

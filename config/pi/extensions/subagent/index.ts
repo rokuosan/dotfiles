@@ -15,7 +15,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import type { AgentToolResult, ThinkingLevel } from "@earendil-works/pi-agent-core";
+import type { AgentToolResult } from "@earendil-works/pi-agent-core";
 import type { Message } from "@earendil-works/pi-ai";
 import {
 	CONFIG_DIR_NAME,
@@ -32,6 +32,8 @@ import {
 import { Container, Markdown, Spacer, Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 import { type AgentConfig, type AgentScope, discoverAgents } from "./agents.ts";
+import { buildSubagentArgs, type DispatchDefaults, resolveSubagentConfig } from "./child-args.ts";
+import { prepareRexLaunch } from "./rex-launch.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -284,17 +286,6 @@ async function mapWithConcurrencyLimit<TIn, TOut>(
 	return results;
 }
 
-const INHERITED_ENV_EXCLUDE = new Set([
-	"REX_BLOCK",
-	"OSC7577_TOKEN",
-	"SHLVL",
-	"PWD",
-	"OLDPWD",
-	"_",
-	"TERM_SESSION_ID",
-	"BUN_BE_BUN",
-]);
-
 async function createSubagentTempWorkspace(
 	agentName: string,
 	systemPrompt: string,
@@ -314,59 +305,6 @@ async function createSubagentTempWorkspace(
 	}
 
 	return { dir: tmpDir, promptFilePath, eventsFilePath };
-}
-
-async function createRexLaunchScript(
-	tmpDir: string,
-	agentName: string,
-	command: string,
-	args: string[],
-	extraEnv: Record<string, string>,
-): Promise<string> {
-	const safeName = agentName.replace(/[^\w.-]+/g, "_");
-	const mergedEnv: Record<string, string> = {};
-	for (const [key, value] of Object.entries(process.env)) {
-		if (value !== undefined && !INHERITED_ENV_EXCLUDE.has(key) && /^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) {
-			mergedEnv[key] = value;
-		}
-	}
-	Object.assign(mergedEnv, extraEnv);
-
-	const payloadPath = path.join(tmpDir, `payload-${safeName}.json`);
-	await fs.promises.writeFile(
-		payloadPath,
-		JSON.stringify({ command, args, env: mergedEnv }),
-		{ encoding: "utf-8", mode: 0o600 },
-	);
-
-	const launchScriptPath = path.join(tmpDir, `launch-${safeName}.mjs`);
-	const launchScript = [
-		'import { spawn } from "node:child_process";',
-		'import * as fs from "node:fs";',
-		`const payloadPath = ${JSON.stringify(payloadPath)};`,
-		'const payload = JSON.parse(fs.readFileSync(payloadPath, "utf-8"));',
-		"// Burn after reading: delete the payload file immediately so secrets do not stay on disk",
-		"try { fs.unlinkSync(payloadPath); } catch {}",
-		"const childEnv = { ...process.env, ...payload.env };",
-		"delete childEnv.BUN_BE_BUN;",
-		"const child = spawn(payload.command, payload.args, {",
-		'  stdio: "inherit",',
-		"  env: childEnv,",
-		"});",
-		'process.on("SIGTERM", () => {',
-		'  try { child.kill("SIGTERM"); } catch {}',
-		"});",
-		'child.on("error", (err) => {',
-		"  console.error(err);",
-		"  process.exit(1);",
-		"});",
-		'child.on("exit", (code, sig) => {',
-		"  if (sig) process.kill(process.pid, sig);",
-		"  process.exit(code ?? 0);",
-		"});",
-	].join("\n");
-	await fs.promises.writeFile(launchScriptPath, launchScript, { encoding: "utf-8", mode: 0o700 });
-	return launchScriptPath;
 }
 
 function isBunVirtualScriptPath(scriptPath: string | undefined): boolean {
@@ -492,11 +430,6 @@ async function createRexParallelWindow(
 
 type OnUpdateCallback = (partial: AgentToolResult<SubagentDetails>) => void;
 
-interface DispatchDefaults {
-	model?: string;
-	thinkingLevel?: ThinkingLevel;
-}
-
 interface ProcessOutcome {
 	code: number | null;
 	signal: NodeJS.Signals | null;
@@ -578,8 +511,7 @@ async function runSingleAgent(
 		);
 	}
 
-	const inheritsDispatchConfig = !agent.model;
-	const model = agent.model ?? dispatchDefaults.model;
+	const childConfig = resolveSubagentConfig(agent, dispatchDefaults);
 
 	let tmpWorkspace: {
 		dir: string;
@@ -595,7 +527,7 @@ async function runSingleAgent(
 		messages: [],
 		stderr: "",
 		usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0, contextTokens: 0, turns: 0 },
-		model,
+		model: childConfig.model,
 		step,
 		rexSession: rexPlacement?.sessionLabel,
 	};
@@ -609,31 +541,19 @@ async function runSingleAgent(
 
 	try {
 		tmpWorkspace = await createSubagentTempWorkspace(agent.name, agent.systemPrompt);
-		let rexLaunchScriptPath: string | undefined;
-		if (rexPlacement) {
-			const piArgs: string[] = ["--no-session", "-e", REPORTER_EXTENSION_PATH];
-			if (model) piArgs.push("--model", model);
-			if (inheritsDispatchConfig && dispatchDefaults.thinkingLevel) {
-				piArgs.push("--thinking", dispatchDefaults.thinkingLevel);
-			}
-			if (agent.tools && agent.tools.length > 0) piArgs.push("--tools", agent.tools.join(","));
-			if (tmpWorkspace.promptFilePath) {
-				piArgs.push("--append-system-prompt", tmpWorkspace.promptFilePath);
-			}
-			piArgs.push("--", `Task: ${task}`);
-
-			const invocation = getPiInvocation(piArgs);
-			rexLaunchScriptPath = await createRexLaunchScript(
-				tmpWorkspace.dir,
-				agent.name,
-				invocation.command,
-				invocation.args,
-				{
+		const piArgs = buildSubagentArgs(
+			rexPlacement ? { kind: "rex", reporterPath: REPORTER_EXTENSION_PATH } : { kind: "headless" },
+			childConfig,
+			task,
+			tmpWorkspace.promptFilePath,
+		);
+		const invocation = getPiInvocation(piArgs);
+		const rexLaunchArgs = rexPlacement
+			? await prepareRexLaunch(tmpWorkspace.dir, invocation, process.env, {
 					PI_SUBAGENT_EVENTS_PATH: tmpWorkspace.eventsFilePath,
 					PI_IS_SUBAGENT: "1",
-				},
-			);
-		}
+				})
+			: undefined;
 
 		if (signal?.aborted) {
 			currentResult.status = "aborted";
@@ -738,7 +658,7 @@ async function runSingleAgent(
 				}, 5000);
 			};
 
-			if (rexPlacement && rexLaunchScriptPath) {
+			if (rexPlacement && rexLaunchArgs) {
 				// Interactive TUI mode inside Rex session
 				const label = step !== undefined ? `${step}:${agentName}` : agentName;
 				const rexArgs: string[] = [
@@ -767,7 +687,7 @@ async function runSingleAgent(
 					rexArgs.push("--env", "BUN_BE_BUN=1");
 				}
 
-				rexArgs.push("--", process.execPath, rexLaunchScriptPath);
+				rexArgs.push("--", process.execPath, ...rexLaunchArgs);
 
 				pollTimer = setInterval(pollEventsFile, 150);
 
@@ -804,18 +724,6 @@ async function runSingleAgent(
 				});
 			} else {
 				// Fallback headless JSON subprocess mode
-				const piArgs: string[] = ["--mode", "json", "-p", "--no-session"];
-				if (model) piArgs.push("--model", model);
-				if (inheritsDispatchConfig && dispatchDefaults.thinkingLevel) {
-					piArgs.push("--thinking", dispatchDefaults.thinkingLevel);
-				}
-				if (agent.tools && agent.tools.length > 0) piArgs.push("--tools", agent.tools.join(","));
-				if (tmpWorkspace?.promptFilePath) {
-					piArgs.push("--append-system-prompt", tmpWorkspace.promptFilePath);
-				}
-				piArgs.push("--", `Task: ${task}`);
-
-				const invocation = getPiInvocation(piArgs);
 				try {
 					proc = spawn(invocation.command, invocation.args, {
 						cwd: effectiveCwd,

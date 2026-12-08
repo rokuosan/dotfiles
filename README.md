@@ -79,13 +79,18 @@ mise -C ~/repo/github.com/rokuosan/dotfiles -E linux dot apply  # use -E macos o
 
 ## Pi extension development
 
-From the repository root, install the development dependencies and type-check
-the extensions:
+From the repository root, use Node.js 22.18 or later to install the development
+dependencies, type-check the extensions, and run the tests:
 
 ```sh
 npm --prefix config/pi ci --ignore-scripts
 npm --prefix config/pi run typecheck
+npm --prefix config/pi test
 ```
+
+Tests live in `config/pi/tests/` and run without Pi, Rex, or API credentials.
+Keep extension entry points in `config/pi/extensions/` and their internal
+modules and scripts alongside them in the corresponding extension directory.
 
 Open files under `config/pi/extensions/` so the TypeScript language server
 picks up `config/pi/tsconfig.json`. Keep the Pi SDK dev dependencies in

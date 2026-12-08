@@ -97,6 +97,11 @@ picks up `config/pi/tsconfig.json`. Keep the Pi SDK dev dependencies in
 `config/pi/package.json` aligned with the installed Pi version. Pi itself
 supplies these libraries at runtime.
 
+The compact tool renderer limits collapsed Codemode calls to three terminal rows,
+shell tool calls to two rows, and both result previews to four rows. Expand with
+`Ctrl+O` (by default) to see the original rendering. Manually entered `!` /
+`!!` commands are rendered separately by Pi and are not affected.
+
 ## Homebrew packages and applications
 
 Install Homebrew if needed, then install formulae and casks from `Brewfile`:

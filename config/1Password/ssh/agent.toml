@@ -29,6 +29,9 @@
 # More examples can be found here:
 #  https://developer.1password.com/docs/ssh/agent/config
 [[ssh-keys]]
+item = "oxfpl777doq4ip6v4rwwj7vmjy"
+
+[[ssh-keys]]
 item = "uyslknxnz2sff4adwxp7ltp7yu"
 
 [[ssh-keys]]

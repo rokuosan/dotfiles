@@ -339,8 +339,7 @@ function getPiInvocation(args: string[]): { command: string; args: string[] } {
 interface RexWorkspace {
 	sessionId: string;
 	sessionLabel: string;
-	windowId?: string;
-	anchorBlockId?: string;
+	onAgentWindowCreated?: (windowId: string) => void;
 }
 
 async function resolveRexSubagentSessionLabel(
@@ -397,10 +396,24 @@ async function ensureRexSubagentSession(
 			["new", sessionLabel, "-c", cwd, "--window", "dashboard", "--json"],
 			{ timeout: 5_000 },
 		);
-		const created = JSON.parse(createdRes.stdout) as { session_id: string };
+		const created = JSON.parse(createdRes.stdout) as {
+			session_id: string;
+			initial_windows?: Array<{ window_id?: string }>;
+		};
+		const sessionId = created.session_id;
+		let dashboardId = created.initial_windows?.[0]?.window_id;
 		return {
-			sessionId: created.session_id,
+			sessionId,
 			sessionLabel,
+			onAgentWindowCreated(windowId) {
+				if (!dashboardId || windowId === dashboardId) return;
+				const target = dashboardId;
+				// Parallel launches share this callback; only the first closes the placeholder.
+				dashboardId = undefined;
+				execFile("rex", ["window", "close", "-s", sessionId, target], { timeout: 5_000 }, () => {
+					// Cleanup is best-effort and must not interrupt the running agent.
+				});
+			},
 		};
 	} catch {
 		return undefined;
@@ -474,9 +487,7 @@ function createUnstartedResult(
 	};
 }
 
-interface RexPlacement {
-	sessionId: string;
-	sessionLabel: string;
+interface RexPlacement extends RexWorkspace {
 	windowId?: string;
 	splitAnchorBlockId?: string;
 	splitDirection?: "right" | "below";
@@ -715,6 +726,7 @@ async function runSingleAgent(
 						};
 						if (parsed.block_ids?.[0] && !currentResult.rexBlockId) {
 							currentResult.rexBlockId = parsed.block_ids[0];
+							if (parsed.window_id) rexPlacement.onAgentWindowCreated?.(parsed.window_id);
 							rexPlacement.onBlockCreated?.(parsed.block_ids[0], parsed.window_id);
 							emitUpdate();
 						}
@@ -981,8 +993,7 @@ export default function (pi: ExtensionAPI) {
 
 					const placement: RexPlacement | undefined = rexWorkspace
 						? {
-								sessionId: rexWorkspace.sessionId,
-								sessionLabel: rexWorkspace.sessionLabel,
+								...rexWorkspace,
 								windowId: chainWindowId,
 								splitAnchorBlockId: lastBlockId,
 								splitDirection: i % 2 === 1 ? "right" : "below",
@@ -1078,13 +1089,6 @@ export default function (pi: ExtensionAPI) {
 				};
 
 				const results = await mapWithConcurrencyLimit(params.tasks, MAX_CONCURRENCY, async (t, index) => {
-					const placement: RexPlacement | undefined = rexWorkspace
-						? {
-								sessionId: rexWorkspace.sessionId,
-								sessionLabel: rexWorkspace.sessionLabel,
-							}
-						: undefined;
-
 					const result = await runSingleAgent(
 						dispatchDefaults,
 						resolvedTasks[index],
@@ -1099,7 +1103,7 @@ export default function (pi: ExtensionAPI) {
 							}
 						},
 						makeDetails("parallel"),
-						placement,
+						rexWorkspace,
 					);
 					allResults[index] = result;
 					emitParallelUpdate();
@@ -1127,13 +1131,6 @@ export default function (pi: ExtensionAPI) {
 			}
 
 			if (params.agent && params.task && resolvedSingle) {
-				const placement: RexPlacement | undefined = rexWorkspace
-					? {
-							sessionId: rexWorkspace.sessionId,
-							sessionLabel: rexWorkspace.sessionLabel,
-						}
-					: undefined;
-
 				const result = await runSingleAgent(
 					dispatchDefaults,
 					resolvedSingle,
@@ -1143,7 +1140,7 @@ export default function (pi: ExtensionAPI) {
 					signal,
 					onUpdate,
 					makeDetails("single"),
-					placement,
+					rexWorkspace,
 				);
 				const isError = isFailedResult(result);
 				if (isError) {

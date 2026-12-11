@@ -22,6 +22,7 @@ import {
 	DEFAULT_MAX_BYTES,
 	DEFAULT_MAX_LINES,
 	type ExtensionAPI,
+	type ExtensionContext,
 	formatReadLineRange,
 	getAgentDir,
 	getMarkdownTheme,
@@ -33,6 +34,7 @@ import { Container, Markdown, Spacer, Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 import { type AgentConfig, type AgentScope, discoverAgents } from "./agents.ts";
 import { buildSubagentArgs, type DispatchDefaults, resolveSubagentConfig } from "./child-args.ts";
+import { registerBashCredentialGuard, subagentApiKeyEnvName } from "./credential-handoff.ts";
 import { prepareRexLaunch } from "./rex-launch.ts";
 import { shortPiSessionId } from "./session-label.ts";
 
@@ -495,6 +497,24 @@ interface RexPlacement extends RexWorkspace {
 	onBlockCreated?: (blockId: string, windowId?: string) => void;
 }
 
+async function resolveCredentialHandoffEnv(
+	registry: ExtensionContext["modelRegistry"],
+): Promise<Record<string, string>> {
+	const providers = [...new Set(registry.getAvailable().map((model) => model.provider))];
+	const entries = await Promise.all(
+		providers.map(async (provider) => {
+			try {
+				const apiKey = await registry.getApiKeyForProvider(provider);
+				return apiKey ? ([subagentApiKeyEnvName(provider), apiKey] as const) : undefined;
+			} catch {
+				// The child resolves this provider itself, so a failed handoff only costs a prompt.
+				return undefined;
+			}
+		}),
+	);
+	return Object.fromEntries(entries.filter((entry) => entry !== undefined));
+}
+
 async function runSingleAgent(
 	dispatchDefaults: DispatchDefaults,
 	resolvedAgent: ResolvedAgent,
@@ -524,6 +544,7 @@ async function runSingleAgent(
 	}
 
 	const childConfig = resolveSubagentConfig(agent, dispatchDefaults);
+	const credentialEnv = dispatchDefaults.credentialEnv ?? {};
 
 	let tmpWorkspace: {
 		dir: string;
@@ -562,6 +583,7 @@ async function runSingleAgent(
 		const invocation = getPiInvocation(piArgs);
 		const rexLaunchArgs = rexPlacement
 			? await prepareRexLaunch(tmpWorkspace.dir, invocation, process.env, {
+					...credentialEnv,
 					PI_SUBAGENT_EVENTS_PATH: tmpWorkspace.eventsFilePath,
 					PI_IS_SUBAGENT: "1",
 				})
@@ -741,7 +763,7 @@ async function runSingleAgent(
 					proc = spawn(invocation.command, invocation.args, {
 						cwd: effectiveCwd,
 						shell: false,
-						env: { ...process.env, PI_IS_SUBAGENT: "1" },
+						env: { ...process.env, ...credentialEnv, PI_IS_SUBAGENT: "1" },
 						stdio: ["ignore", "pipe", "pipe"],
 					});
 				} catch (error) {
@@ -856,7 +878,10 @@ const SubagentParams = Type.Object({
 
 export default function (pi: ExtensionAPI) {
 	// Subagent child processes set PI_IS_SUBAGENT=1 so they don't recursively register/invoke subagents
-	if (process.env.PI_IS_SUBAGENT === "1") return;
+	if (process.env.PI_IS_SUBAGENT === "1") {
+		registerBashCredentialGuard(pi);
+		return;
+	}
 
 	pi.on("tool_result", (event) => {
 		if (event.toolName !== "subagent") return;
@@ -887,6 +912,7 @@ export default function (pi: ExtensionAPI) {
 			const dispatchDefaults: DispatchDefaults = {
 				model: ctx.model ? `${ctx.model.provider}/${ctx.model.id}` : undefined,
 				thinkingLevel: ctx.thinkingLevel,
+				credentialEnv: await resolveCredentialHandoffEnv(ctx.modelRegistry),
 			};
 			const discovery = discoverAgents(ctx.cwd, agentScope);
 			const agents = discovery.agents;

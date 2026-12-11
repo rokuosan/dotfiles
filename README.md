@@ -150,7 +150,8 @@ env -u NO_COLOR mise exec perl -- cpanm --mirror https://cpan.metacpan.org --mir
 
 Repository skills are linked individually into `~/.agents/skills` and
 `~/.claude/skills`, leaving externally installed skills in place. Gist skills
-are submodules; after cloning without `--recurse-submodules`, run
+and third-party skill repositories under `vendor/` are submodules pinned to a
+commit; after cloning without `--recurse-submodules`, run
 `git submodule update --init --recursive` before applying dotfiles.
 
 Install or refresh Cloudflare and cosense skills for Codex and Claude Code:

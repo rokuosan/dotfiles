@@ -25,6 +25,7 @@ perl = { version = "latest", postinstall = "env -u NO_COLOR cpanm --quiet --mirr
 "~/.agents/skills/write-test-code" = { source = "agents/skills/write-test-code" }
 "~/.agents/skills/browser-pane" = { source = "agents/skills/browser-pane" }
 "~/.agents/skills/agent-teams-rex" = { source = "agents/skills/agent-teams-rex" }
+"~/.agents/skills/security-audit" = { source = "vendor/security-audit-skill/skills/security-audit" }
 
 "~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "copy", create_if_missing = true }
 "~/.codex/config.toml/shared" = { source = "config/codex/config.toml", merge = true }

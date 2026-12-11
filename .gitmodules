@@ -7,3 +7,6 @@
 [submodule "agents/skills/agent-teams-rex"]
 	path = agents/skills/agent-teams-rex
 	url = https://gist.github.com/laiso/56eecd03216e9e1987639ae41232aa1b.git
+[submodule "vendor/security-audit-skill"]
+	path = vendor/security-audit-skill
+	url = https://github.com/cloudflare/security-audit-skill.git

@@ -34,6 +34,7 @@ import { Type } from "typebox";
 import { type AgentConfig, type AgentScope, discoverAgents } from "./agents.ts";
 import { buildSubagentArgs, type DispatchDefaults, resolveSubagentConfig } from "./child-args.ts";
 import { prepareRexLaunch } from "./rex-launch.ts";
+import { shortPiSessionId } from "./session-label.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -358,7 +359,7 @@ async function resolveRexSubagentSessionLabel(
 			const parsed = JSON.parse(stdout) as { label?: string; session_id?: string };
 			const baseLabel = parsed.label?.trim();
 			if (baseLabel) {
-				const shortPi = piSessionId ? `-${piSessionId.slice(0, 6)}` : "";
+				const shortPi = piSessionId ? `-${shortPiSessionId(piSessionId)}` : "";
 				return `${baseLabel}:agents${shortPi}`;
 			}
 		} catch {
@@ -368,7 +369,7 @@ async function resolveRexSubagentSessionLabel(
 
 	// 2. Otherwise derive from Pi session name or project folder + short Pi session ID
 	const base = (piSessionName?.trim() || path.basename(cwd) || "pi").replace(/\s+/g, "-");
-	const shortId = piSessionId ? piSessionId.slice(0, 6) : "local";
+	const shortId = piSessionId ? shortPiSessionId(piSessionId) : "local";
 	return `${base}:agents-${shortId}`;
 }
 

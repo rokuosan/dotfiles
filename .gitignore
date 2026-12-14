@@ -5,3 +5,5 @@ backup/**
 /config/pi/node_modules/
 
 *.local.*
+
+telemetry-enabled

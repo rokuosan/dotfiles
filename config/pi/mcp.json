@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "firecrawl": {
+      "command": "mise",
+      "args": [
+        "exec",
+        "--",
+        "firecrawl-local",
+        "mcp"
+      ],
+      "description": "Local Firecrawl web scrape, crawl, map, and search"
+    }
+  }
+}

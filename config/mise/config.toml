@@ -55,6 +55,8 @@ hunk = "latest"
 gcloud = "latest"
 tmux = "latest"
 peco = "latest"
+rust = "1.100.1"
+"cargo:firecrawl-local" = "latest"
 
 [settings]
 experimental = true

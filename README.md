@@ -154,6 +154,10 @@ and third-party skill repositories under `vendor/` are submodules pinned to a
 commit; after cloning without `--recurse-submodules`, run
 `git submodule update --init --recursive` before applying dotfiles.
 
+To update the Agent Skills submodules to their upstream revisions, run
+`mise update:skills` from the dotfiles repository. Commit the resulting
+submodule pointer changes to record the new revisions in dotfiles.
+
 Install or refresh Cloudflare and cosense skills for Codex and Claude Code:
 
 ```sh

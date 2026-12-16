@@ -60,6 +60,11 @@ run = [
   "npx --yes skills add helpfeel/cosense-cli --global --agent codex claude-code --skill cosense --copy --yes",
 ]
 
+[tasks."update:skills"]
+description = "Update Agent Skills submodules to their upstream revisions"
+dir = "{{ config_root }}"
+run = "git submodule update --init --remote --checkout -- agents/skills vendor/gh-stack vendor/security-audit-skill"
+
 [tasks."setup:herdr:claude"]
 description = "Generate the Claude Code integration using Herdr"
 run = "herdr integration install claude"

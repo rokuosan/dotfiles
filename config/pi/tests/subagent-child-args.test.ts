@@ -28,3 +28,15 @@ test("headless mode uses JSON and leaves thinking unset for an explicit agent mo
 		["--mode", "json", "-p", "--no-session", "--model", "agent/model", "--", "Task: Read the docs"],
 	);
 });
+
+test("a caller-requested model overrides the agent's model and leaves thinking unset", () => {
+	const config = resolveSubagentConfig(
+		{ model: "agent/model" },
+		{ model: "parent/model", thinkingLevel: "high" },
+		"requested/model",
+	);
+	assert.deepEqual(
+		buildSubagentArgs({ kind: "headless" }, config, "Edit"),
+		["--mode", "json", "-p", "--no-session", "--model", "requested/model", "--", "Task: Edit"],
+	);
+});

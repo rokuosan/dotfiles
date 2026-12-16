@@ -8,14 +8,19 @@ export interface DispatchDefaults {
 	credentialEnv?: Record<string, string>;
 }
 
+/**
+ * Model precedence: the caller's per-task `requestedModel`, then the agent's frontmatter, then the parent's model.
+ */
 export function resolveSubagentConfig(
 	agent: Pick<AgentConfig, "model" | "tools">,
 	defaults: DispatchDefaults,
+	requestedModel?: string,
 ) {
+	const explicitModel = requestedModel ?? agent.model;
 	return {
-		model: agent.model ?? defaults.model,
-		// Let Pi choose the thinking level for an agent's explicitly selected model.
-		thinkingLevel: agent.model ? undefined : defaults.thinkingLevel,
+		model: explicitModel ?? defaults.model,
+		// Let Pi choose the thinking level for an explicitly selected model.
+		thinkingLevel: explicitModel ? undefined : defaults.thinkingLevel,
 		tools: agent.tools,
 	};
 }

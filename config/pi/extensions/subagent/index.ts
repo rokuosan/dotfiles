@@ -520,6 +520,7 @@ async function runSingleAgent(
 	resolvedAgent: ResolvedAgent,
 	agentName: string,
 	task: string,
+	requestedModel: string | undefined,
 	step: number | undefined,
 	signal: AbortSignal | undefined,
 	onUpdate: OnUpdateCallback | undefined,
@@ -543,7 +544,7 @@ async function runSingleAgent(
 		);
 	}
 
-	const childConfig = resolveSubagentConfig(agent, dispatchDefaults);
+	const childConfig = resolveSubagentConfig(agent, dispatchDefaults, requestedModel);
 	const credentialEnv = dispatchDefaults.credentialEnv ?? {};
 
 	let tmpWorkspace: {
@@ -846,15 +847,20 @@ async function runSingleAgent(
 	}
 }
 
+const MODEL_PARAM_DESCRIPTION =
+	'Model as "provider/id" for this agent. Overrides the agent\'s configured model; omit to use it or the current model';
+
 const TaskItem = Type.Object({
 	agent: Type.String({ description: "Name of the agent to invoke" }),
 	task: Type.String({ description: "Task to delegate to the agent" }),
+	model: Type.Optional(Type.String({ description: MODEL_PARAM_DESCRIPTION })),
 	cwd: Type.Optional(Type.String({ description: "Working directory for the agent process" })),
 });
 
 const ChainItem = Type.Object({
 	agent: Type.String({ description: "Name of the agent to invoke" }),
 	task: Type.String({ description: "Task with optional {previous} placeholder for prior output" }),
+	model: Type.Optional(Type.String({ description: MODEL_PARAM_DESCRIPTION })),
 	cwd: Type.Optional(Type.String({ description: "Working directory for the agent process" })),
 });
 
@@ -867,6 +873,7 @@ const AgentScopeSchema = Type.Enum(["user", "project", "both"], {
 const SubagentParams = Type.Object({
 	agent: Type.Optional(Type.String({ description: "Name of the agent to invoke (for single mode)" })),
 	task: Type.Optional(Type.String({ description: "Task to delegate (for single mode)" })),
+	model: Type.Optional(Type.String({ description: `${MODEL_PARAM_DESCRIPTION} (single mode)` })),
 	tasks: Type.Optional(Type.Array(TaskItem, { description: "Array of {agent, task} for parallel execution" })),
 	chain: Type.Optional(Type.Array(ChainItem, { description: "Array of {agent, task} for sequential execution" })),
 	agentScope: Type.Optional(AgentScopeSchema),
@@ -904,6 +911,7 @@ export default function (pi: ExtensionAPI) {
 		promptGuidelines: [
 			"Use the `subagent` tool (especially `scout` or parallel `scout` tasks) when asked to investigate, explore, or survey a codebase or multiple areas, so the exploration runs in an isolated context and is observable in Rex.",
 			"Use the `subagent` tool with `reviewer` when asked for a thorough code review, or `chain` / `parallel` when a task decomposes into distinct steps or independent subtasks.",
+			"When delegating to `worker`, set `model` to a model that fits the task: a lighter, faster model for well-specified or mechanical edits, and a stronger model for complex design or debugging. Omit it to keep the current model.",
 		],
 		parameters: SubagentParams,
 
@@ -948,6 +956,29 @@ export default function (pi: ExtensionAPI) {
 						},
 					],
 					details: makeDetails("single", true)([]),
+				};
+			}
+
+			const requestedModels = hasChain
+				? (params.chain ?? []).map((step) => step.model)
+				: hasTasks
+					? (params.tasks ?? []).map((task) => task.model)
+					: [params.model];
+			const availableModels = new Set(
+				ctx.modelRegistry.getAvailable().map((model) => `${model.provider}/${model.id}`),
+			);
+			const unknownModels = [
+				...new Set(requestedModels.filter((model) => model !== undefined && !availableModels.has(model))),
+			];
+			if (unknownModels.length > 0) {
+				return {
+					content: [
+						{
+							type: "text",
+							text: `Unknown model: ${unknownModels.join(", ")}.\nAvailable models: ${[...availableModels].join(", ") || "none"}`,
+						},
+					],
+					details: makeDetails(hasChain ? "chain" : hasTasks ? "parallel" : "single", true)([]),
 				};
 			}
 
@@ -1036,6 +1067,7 @@ export default function (pi: ExtensionAPI) {
 						resolvedChain[i],
 						step.agent,
 						taskWithContext,
+						step.model,
 						i + 1,
 						signal,
 						chainUpdate,
@@ -1121,6 +1153,7 @@ export default function (pi: ExtensionAPI) {
 						resolvedTasks[index],
 						t.agent,
 						t.task,
+						t.model,
 						index + 1,
 						signal,
 						(partial) => {
@@ -1163,6 +1196,7 @@ export default function (pi: ExtensionAPI) {
 					resolvedSingle,
 					params.agent,
 					params.task,
+					params.model,
 					undefined,
 					signal,
 					onUpdate,

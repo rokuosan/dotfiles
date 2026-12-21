@@ -25,6 +25,7 @@ rust = "1.100.1"
 "~/.agents/skills/create-typescript-project" = { source = "agents/skills/create-typescript-project" }
 "~/.agents/skills/write-test-code" = { source = "agents/skills/write-test-code" }
 "~/.agents/skills/browser-pane" = { source = "agents/skills/browser-pane" }
+"~/.agents/skills/hunk-pane" = { source = "agents/skills/hunk-pane" }
 "~/.agents/skills/agent-teams-rex" = { source = "agents/skills/agent-teams-rex" }
 "~/.agents/skills/security-audit" = { source = "vendor/security-audit-skill/skills/security-audit" }
 "~/.agents/skills/gh-stack" = { source = "vendor/gh-stack/skills/gh-stack" }

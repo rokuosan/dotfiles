@@ -43,10 +43,10 @@ pnpm = "latest"
 ghq = "latest"
 aws-cli = { version = "latest", symlink_bins = "true" }
 claude = "latest"
-python = "3.15.2"
+python = "3.15.3"
 direnv = "latest"
 codex = "latest"
-"npm:cf" = "v1.0.0-rc.7"
+"npm:cf" = "v1.4.0"
 bun = "latest"
 kubectl = "latest"
 antigravity-cli = "latest"
@@ -57,6 +57,7 @@ tmux = "latest"
 peco = "latest"
 rust = "1.100.1"
 "cargo:firecrawl-local" = "latest"
+cloudflared = "latest"
 
 [settings]
 experimental = true

@@ -31,7 +31,10 @@ rust = "1.100.1"
 "~/.agents/skills/gh-stack" = { source = "vendor/gh-stack/skills/gh-stack" }
 
 "~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "copy", create_if_missing = true }
+"~/.codex/AGENTS.md" = { source = "agents/AGENTS.md" }
 "~/.codex/config.toml/shared" = { source = "config/codex/config.toml", merge = true }
+"~/.gemini/config/AGENTS.md" = { source = "agents/AGENTS.md" }
+"~/.hermes/SOUL.md/agents" = { source = "agents/AGENTS.md", template = "tera", comment = "[//]: #" }
 "~/.pi/agent/AGENTS.md" = { source = "agents/AGENTS.md" }
 "~/.pi/agent/agents" = { source = "config/pi/agents" }
 "~/.pi/agent/extensions" = { source = "config/pi/extensions" }

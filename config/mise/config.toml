@@ -26,7 +26,7 @@ herdr = "latest"
 java = "27"
 lazygit = "latest"
 neovim = { version = "latest", os = ["linux"] }
-node = "26"
+node = "26.15.0"
 "npm:@helpfeel/cosense-cli" = { version = "latest", allow_low_downloads = true }
 op = { version = "latest", os = ["linux"] }
 opencode = "latest"
@@ -57,6 +57,7 @@ tmux = "latest"
 peco = "latest"
 rust = "1.100.1"
 "cargo:firecrawl-local" = "latest"
+yt-dlp = "latest"
 
 [settings]
 experimental = true

@@ -7,13 +7,13 @@
       "apiKey": "$SPARK_OLLAMA_API_KEY",
       "models": [
         {
-          "id": "nvidia/Qwen3.8-27B-NVFP4",
+          "id": "Qwen4-35B-FP8",
           "input": ["text", "image"],
           "reasoning": true,
           "compat": {
             "thinkingFormat": "qwen-chat-template"
           },
-          "contextWindow": 262144,
+          "contextWindow": 524288,
           "maxTokens": 8192
         }
       ]

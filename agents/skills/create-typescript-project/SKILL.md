@@ -17,6 +17,7 @@ description: 新しい TypeScript プロジェクトやモノレポを初期構�
 - Node、Bun、pnpm などの runtime / CLI は mise.toml で管理し、具体的なバージョンを固定する。CI でも同じ設定を使う。
 - Vite+ とアプリの依存はプロジェクト内に固定し、lockfile をコミットする。packageManager の宣言も選んだ manager と一致させる。
 - ライブラリは互換性を満たす最新の安定版を優先し、原則として公開後24時間を経過したバージョンを選ぶ。詳細は [依存管理と workspace](references/dependencies.md) を読む。
+- Web アプリケーション（HTTP サーバー、API、SSR など）のフレームワークは Hono を積極的に選ぶ。実行先に合った adapter を使い、別のフレームワークを選ぶ場合は理由を残す。
 
 ## Vite+ と品質チェック
 

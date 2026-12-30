@@ -16,6 +16,12 @@ description: TypeScript コードの実装、リファクタリング、レビ�
 - `strict` を基準にし、既存プロジェクトでは互換性を確認して段階的に整備する。`noUncheckedIndexedAccess` と `exactOptionalPropertyTypes` は別途検討し、`strict` に含まれると仮定しない。
 - `module` / `moduleResolution` は実際の実行先に合わせる。型エラーを消すためだけに `bundler` へ変更したり、プロジェクト全体の検査を緩めたりしない。
 
+## Web アプリケーションのフレームワーク
+
+Web アプリケーション（HTTP サーバー、API、SSR など）を書くときは、Hono を積極的に選ぶ。
+既存プロジェクトで別のフレームワークが採用されている場合はそれに従い、移行は指示がある場合だけ行う。
+Hono を選ぶ場合は、実行先（Node / Bun / Deno / Cloudflare Workers など）に合った adapter と、`@hono/valibot-validator` や `@hono/zod-validator` など既存の validation ライブラリに合った validator を使う。
+
 ## tsconfig の設計
 
 tsconfig を追加、変更、レビューする場合は [tsconfig の設計](references/tsconfig.md) を読む。

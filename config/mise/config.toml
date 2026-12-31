@@ -59,6 +59,7 @@ rust = "1.100.1"
 "cargo:firecrawl-local" = "latest"
 cloudflared = "latest"
 yt-dlp = "latest"
+vault = "latest"
 
 [settings]
 experimental = true

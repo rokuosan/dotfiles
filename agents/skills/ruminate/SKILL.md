@@ -17,12 +17,12 @@ Build a brain snapshot: `sh agents/skills/meditate/scripts/snapshot.sh ~/brain/ 
 
 ### 2. Locate conversations
 
-The extraction script works on any directory of Claude Code-style conversation JSONL files. Candidate sources:
+The extraction script works on any directory of conversation JSONL files in the common agent-log format (one JSON object per line, with `type` and `message` fields). Candidate sources:
 
-- Claude Code project logs, when present: `~/.claude/projects/<project>/`
+- Agent conversation logs, when present (for example `~/.claude/projects/<project>/`)
 - Exported conversation JSONL the user provides
 
-Muse's own conversation history is not stored as plain JSONL in the home directory, so do not assume a path — confirm the source directory exists before extracting, and ask the user if no candidate is found.
+Conversation history is not always stored as plain JSONL in the home directory, so do not assume a path — confirm the source directory exists before extracting, and ask the user if no candidate is found.
 
 ### 3. Extract conversations
 
@@ -77,7 +77,7 @@ Apply only the changes the user approves. Follow brain writing conventions:
 - Use `[[wikilinks]]` to connect related notes
 - Update `~/brain/index.md` after all changes
 - Default to updating existing notes over creating new ones
-- Findings about the user (facts, preferences, history) go to memory (`MEMORY.md` / `memory/`), not the brain
+- Findings about the user (facts, preferences, history) go to the agent's memory files, not the brain
 
 ### 7. Clean up
 

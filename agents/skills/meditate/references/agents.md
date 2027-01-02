@@ -12,7 +12,7 @@ Every agent prompt should include:
 
 ## Auditor
 
-**Inputs:** brain snapshot, memory paths (`MEMORY.md`, `memory/`), `AGENTS.md` path.
+**Inputs:** brain snapshot, memory file paths, `AGENTS.md` path.
 
 Prompt spec:
 
@@ -22,11 +22,11 @@ Prompt spec:
 - Flag notes as:
   - **Outdated**: References code, tools, patterns, or decisions that no longer exist or have changed
   - **Redundant**: Says the same thing as another note
-  - **Low-value**: Fails the test: "Would Muse reliably get this wrong without this note, AND does it come up often or cause real damage?" If not both, flag it.
+  - **Low-value**: Fails the test: "Would an agent reliably get this wrong without this note, AND does it come up often or cause real damage?" If not both, flag it.
   - **Verbose**: Could convey the same information in fewer words
   - **Orphaned**: Exists on disk but is not linked from any index or other brain file
 - **Audit AGENTS.md**: Flag sections that are outdated, redundant with brain notes or skill instructions, or could be condensed. Check that instructions match actual environment structure.
-- **Audit memory files**: Read `MEMORY.md` and the files under `memory/`. Flag:
+- **Audit memory files**: Read the agent's memory files. Flag:
   - **Stale session state**: Entries referencing completed work, old session IDs, or finished tasks
   - **Duplicated in brain**: Entries that duplicate brain note content
   - Memory files are read-only — report findings, never edit them.
@@ -61,7 +61,7 @@ Prompt spec:
   - Does it miss a structural enforcement opportunity? (can an instruction become a lint rule, script, metadata flag, or runtime check?)
   - Does it duplicate instructions that a mechanism already handles?
   - Is it missing a principle that would improve reliability?
-- Audit each skill's `description` frontmatter for context bloat — cut what Claude can infer. Keep only distinctive triggers and core purpose.
+- Audit each skill's `description` frontmatter for context bloat — cut what an agent can infer. Keep only distinctive triggers and core purpose.
 - Prioritize structural enforcement over textual instructions
 
 ## Report Template

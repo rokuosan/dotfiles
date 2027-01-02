@@ -44,7 +44,7 @@ Check installed skills (`agents/skills/` and the system skills) for any that mat
 
 **Invoke matched skills now** — read their output and use domain guidance to inform your review.
 
-For domains not covered by installed skills, use `muse.skill_search` to search for a relevant skill.
+For domains not covered by installed skills, search the available skills for a relevant one.
 
 ## Step 5 — Assessment Pipeline
 

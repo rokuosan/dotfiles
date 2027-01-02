@@ -86,7 +86,9 @@ manifest 統合後も index と各 platform のメタデータを確認する。
 
 ## 検証と報告
 
-利用可能なら `actionlint` で workflow を、`zizmor` でセキュリティ上の問題を確認する。
+利用可能なら **`arbitre`**（`jdx/arbitre`）を優先してワークフロー、composite action、Dependabot 設定の検査とセキュリティ確認を行う。
+`arbitre` は `shellcheck` を呼び出すため、ローカルや CI の再現性が必要なら `mise.toml` に `arbitre` と `shellcheck` を固定する。
+`arbitre` が使えない環境では `actionlint` や `zizmor` で代替・補完する。
 既存の formatter と linter を優先し、ツール未導入なら未実施と報告する。
 単なる YAML parse では式、イベント、権限、action の互換性までは検証できない。
 

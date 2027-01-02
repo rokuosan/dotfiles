@@ -88,6 +88,9 @@ manifest 統合後も index と各 platform のメタデータを確認する。
 
 利用可能なら **`arbitre`**（`jdx/arbitre`）を優先してワークフロー、composite action、Dependabot 設定の検査とセキュリティ確認を行う。
 `arbitre` は `shellcheck` を呼び出すため、ローカルや CI の再現性が必要なら `mise.toml` に `arbitre` と `shellcheck` を固定する。
+`arbitre` によるワークフロー検査はアプリ検証（CI）の job に混ぜず、専用の workflow に分離する。
+`jdx/mise-action` を使う場合は `install_args` で各 workflow が実際に使うツールだけをインストールする。
+`paths` フィルターを付ける場合は、必須チェックに設定してマージ待ちにならないか確認する。
 `arbitre` が使えない環境では `actionlint` や `zizmor` で代替・補完する。
 既存の formatter と linter を優先し、ツール未導入なら未実施と報告する。
 単なる YAML parse では式、イベント、権限、action の互換性までは検証できない。

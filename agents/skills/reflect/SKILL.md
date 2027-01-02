@@ -41,7 +41,7 @@ Principles and durable, task-independent knowledge — anything that should info
 - Group in directories with index files using `[[wikilinks]]`.
 - No inlined content in index files.
 
-### Memory (`MEMORY.md`, `memory/`)
+### Memory (the agent's memory files)
 
 Facts about the user, people, decisions, commitments, and history are memory, not brain content. Route them through the normal memory flow instead of writing brain files.
 

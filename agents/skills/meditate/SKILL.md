@@ -18,11 +18,11 @@ sh agents/skills/meditate/scripts/snapshot.sh ~/brain/ /tmp/brain-snapshot.md
 sh agents/skills/meditate/scripts/snapshot.sh agents/skills/ /tmp/skills-snapshot.md
 ```
 
-Files are delimited with `=== path/to/file.md ===` headers. Memory lives in `MEMORY.md` and `memory/`; standing instructions live in `AGENTS.md`.
+Files are delimited with `=== path/to/file.md ===` headers. Memory lives in the agent's memory files; standing instructions live in `AGENTS.md`.
 
 ### 2. Auditor (blocking — its report feeds step 3)
 
-Spawn a subagent. See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, memory paths (`MEMORY.md`, `memory/`), `AGENTS.md` path.
+Spawn a subagent. See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, memory file paths, `AGENTS.md` path.
 
 Audits brain notes, AGENTS.md, and memory for staleness, redundancy, low-value content, verbosity, and orphans. Returns a categorized report. Memory files are read-only for agents — the auditor reports memory findings but never edits them; surface memory corrections to the user instead.
 

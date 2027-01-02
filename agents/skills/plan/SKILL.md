@@ -57,7 +57,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 Check installed skills (`agents/skills/` and the system skills) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
 
-If the plan touches a domain **not covered** by installed skills, use `muse.skill_search` to search for a relevant skill. If one is found, incorporate its guidance and note it in the plan so the user can see it.
+If the plan touches a domain **not covered** by installed skills, search the available skills for a relevant one. If one is found, incorporate its guidance and note it in the plan so the user can see it.
 
 ## Step 5 — Write the Plan
 

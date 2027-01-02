@@ -49,12 +49,17 @@ export default defineConfig({
 | lint | `vp lint` で Oxlint による検査 |
 | typecheck | `tsc --noEmit`、framework 固有コマンド、または検証済みの Vite+ 型検査 |
 | check | `vp check` による fmt / lint / typecheck の統合検査 |
-| build | アプリなら `vp build`、ライブラリなどは対象に合う build コマンド |
+| test | `vp test`（Vitest、`vite-plus/test` から import）によるテスト実行 |
+| pack | `vp pack`（tsdown）によるライブラリの JS / `.d.ts` ビルド |
+| build | アプリなら `vp build`、ライブラリなどは `vp pack` または対象に合う build コマンド（モノレポ全体は `vp run -r build`） |
 
 コマンドとフラグは固定した Vite+ の help で確認する。
 `vp check` が型検査するには対応する設定が必要であり、名前だけで有効と判断しない。
+また、`vp check` は各ファイルの最も近い `tsconfig.json` を読むため、ビルド成果物からテストを除外したい場合に `tsconfig.json` へ `exclude: ["**/*.test.ts"]` を書くとテストファイルの型検査でモジュール解決に失敗することがある。
+その場合はテスト込みで検査する `tsconfig.json`（`noEmit: true`）と、ビルド・project references 用の `tsconfig.build.json` を分ける。
+テストコードにも `lint.overrides` で `plugins: ["vitest"]` を有効にできる。
 CI の check では `--fix` を使わず、不正なコードと未整形コードで非ゼロ終了することを確認する。
-formatter や linter を別途重複導入せず、Vite+ に統合されたツールを優先する。
+formatter や linter、テストランナーを別途重複導入せず、Vite+ に統合されたツールを優先する。
 
 TypeScript の構文、schema 検証、narrowing は `write-typescript` スキルを併用する。
 tsconfig は実行先と出力担当に合わせて設計し、bundler の成功を typecheck の代替にしない。

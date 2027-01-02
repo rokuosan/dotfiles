@@ -22,7 +22,7 @@ Prompt spec:
 - Flag notes as:
   - **Outdated**: References code, tools, patterns, or decisions that no longer exist or have changed
   - **Redundant**: Says the same thing as another note
-  - **Low-value**: Fails the test: "Would Muse reliably get this wrong without this note, AND does it come up often or cause real damage?" If not both, flag it.
+  - **Low-value**: Fails the test: "Would an agent reliably get this wrong without this note, AND does it come up often or cause real damage?" If not both, flag it.
   - **Verbose**: Could convey the same information in fewer words
   - **Orphaned**: Exists on disk but is not linked from any index or other brain file
 - **Audit AGENTS.md**: Flag sections that are outdated, redundant with brain notes or skill instructions, or could be condensed. Check that instructions match actual environment structure.

@@ -22,7 +22,7 @@ The extraction script works on any directory of Claude Code-style conversation J
 - Claude Code project logs, when present: `~/.claude/projects/<project>/`
 - Exported conversation JSONL the user provides
 
-Muse's own conversation history is not stored as plain JSONL in the home directory, so do not assume a path — confirm the source directory exists before extracting, and ask the user if no candidate is found.
+Other agents' conversation history may not be stored as plain JSONL in the home directory, so do not assume a path — confirm the source directory exists before extracting, and ask the user if no candidate is found.
 
 ### 3. Extract conversations
 
